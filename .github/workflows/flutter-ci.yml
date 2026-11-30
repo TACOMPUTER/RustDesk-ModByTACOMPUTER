@@ -1,4 +1,4 @@
-name: Full Flutter CI
+name: Desktop Build CI (Windows + Linux)
 
 # The reusable build workflow contains jobs that publish SBOM/update metadata.
 # Grant the permissions those nested jobs explicitly request.
@@ -23,7 +23,9 @@ on:
       - "flatpak/**"
 
 jobs:
-  run-ci:
+  build-desktop:
     uses: ./.github/workflows/flutter-build.yml
     with:
-      upload-artifact: false
+      upload-artifact: true
+      desktop_only: true
+      publish_release: false
