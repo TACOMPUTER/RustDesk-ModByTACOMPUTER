@@ -335,8 +335,8 @@ class SessionList: Reactor.Component {
                     {this.type != "fav" && <li #remove>{translate('Remove')}</li>}
                     {is_win && <li #shortcut>{translate('Create desktop shortcut')}</li>}
                     <li #forget-password>{translate('Forget Password')}</li>
-                    {(!this.type || this.type == "fav") && <li #add-fav>{translate('Add to Favorites')}</li>}
-                    {(!this.type || this.type == "fav") && <li #remove-fav>{translate('Remove from Favorites')}</li>}
+                    {(!this.type || this.type == "fav" || this.type == "ab") && <li #add-fav>{translate('Add to Favorites')}</li>}
+                    {(!this.type || this.type == "fav" || this.type == "ab") && <li #remove-fav>{translate('Remove from Favorites')}</li>}
                     {this.type == "ab" && <li #edit-tag>{translate('Edit Tag')}</li>}
                 </menu>
             </popup>
@@ -391,7 +391,7 @@ class SessionList: Reactor.Component {
         this.$(#forget-password).style.set{
             display: handler.peer_has_password(id) ? "block" : "none",
         };
-        if (!this.type || this.type == "fav") {
+        if (!this.type || this.type == "fav" || this.type == "ab") {
             var in_fav = handler.get_fav().indexOf(id) >= 0;
             this.$(#add-fav).style.set{
                 display: in_fav ? "none" : "block",
