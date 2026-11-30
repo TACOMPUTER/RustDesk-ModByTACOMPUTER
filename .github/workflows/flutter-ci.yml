@@ -27,5 +27,3 @@ jobs:
     uses: ./.github/workflows/flutter-build.yml
     with:
       upload-artifact: true
-      desktop_only: true
-      publish_release: false
