@@ -3750,6 +3750,8 @@ impl LoginConfigHandler {
                 config.keyboard_mode = KeyboardMode::Legacy.to_string();
             }
         }
+        // A successful connection makes the peer recent again.
+        config.options.remove("tacomputer-hide-from-recent");
         // no matter if change, for update file time
         self.save_config(config);
         self.supported_encoding = pi.encoding.clone().unwrap_or_default();

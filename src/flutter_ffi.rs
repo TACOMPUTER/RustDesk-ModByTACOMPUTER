@@ -1499,7 +1499,16 @@ fn load_recent_peers(
     let mut peers_next = PeerConfig::batch_peers(vec_id_modified_time_path, from, to);
     // There may be less peers than the batch size.
     // But no need to consider this case, because it is a rare case.
-    let peers = peers_next.0.drain(..).map(|(id, _, p)| peer_to_map(id, p));
+    let peers = peers_next
+        .0
+        .drain(..)
+        .filter(|(_, _, p)| {
+            p.options
+                .get("tacomputer-hide-from-recent")
+                .map(String::as_str)
+                != Some("Y")
+        })
+        .map(|(id, _, p)| peer_to_map(id, p));
     all_peers.extend(peers);
     peers_next.1
 }
@@ -1532,6 +1541,13 @@ pub fn main_load_recent_peers() {
                 Some(
                     vec_id_modified_time_path[next_from..]
                         .iter()
+                        .filter(|(id, _, _)| {
+                            PeerConfig::load(id)
+                                .options
+                                .get("tacomputer-hide-from-recent")
+                                .map(String::as_str)
+                                != Some("Y")
+                        })
                         .map(|(id, _, _)| id.clone())
                         .collect::<Vec<_>>()
                         .join(", "),
@@ -1567,6 +1583,12 @@ pub fn main_load_recent_peers_for_ab(filter: String) -> String {
     if peer_config_path_ready() {
         let peers: Vec<HashMap<&str, String>> = PeerConfig::peers(id_filters)
             .drain(..)
+            .filter(|(_, _, p)| {
+                p.options
+                    .get("tacomputer-hide-from-recent")
+                    .map(String::as_str)
+                    != Some("Y")
+            })
             .map(|(id, _, p)| peer_to_map(id, p))
             .collect();
         return serde_json::ser::to_string(&peers).unwrap_or("".to_owned());
@@ -1876,7 +1898,18 @@ pub fn main_device_name(name: String) {
 }
 
 pub fn main_remove_peer(id: String) {
-    PeerConfig::remove(&id);
+    // Favorites and Recent share PeerConfig files. Keep the peer config when
+    // removing a Favorite from Recent, and hide it only from the Recent list.
+    if LocalConfig::get_fav().contains(&id) {
+        let mut peer = PeerConfig::load(&id);
+        peer.options.insert(
+            "tacomputer-hide-from-recent".to_owned(),
+            "Y".to_owned(),
+        );
+        peer.store(&id);
+    } else {
+        PeerConfig::remove(&id);
+    }
 }
 
 pub fn main_has_hwcodec() -> SyncReturn<bool> {
